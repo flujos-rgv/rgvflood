@@ -3,6 +3,7 @@ import mapboxgl from "mapbox-gl"
 
 import getStreetMapStyle from "./getStreetMapStyle"
 import getSatelliteMapStyle from "./getSatelliteMapStyle"
+import addTooltip from "./tooltip"
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
 
@@ -27,6 +28,15 @@ function removeSource(map, sourceName) {
       console.log(`Couldn't remove ${sourceName} source`, err)
     }
   }
+}
+
+// City and district layers are added asynchronously after flood/permanent
+// water, so insert them beneath whichever of those is lowest in the stack
+function getOverlayBeforeId(map) {
+  return (
+    ["flood-fill", "perm-water-fill", "water"].find((id) => map.getLayer(id)) ??
+    "water"
+  )
 }
 
 export default function MapboxMap() {
@@ -102,6 +112,8 @@ export default function MapboxMap() {
       })
     })
 
+    addTooltip(map)
+
     mapRef.current = map
   }, [])
 
@@ -131,68 +143,6 @@ export default function MapboxMap() {
     let cancelled = false
 
     function updateLayers() {
-      // const layers = map.getStyle().layers
-      // const labelLayerId = layers.find(
-      //   (layer) => layer.type === "symbol" && layer.layout["text-field"]
-      // ).id
-
-      // const allLayerIds = layers.map((d) => d.id)
-
-      removeLayer(map, "perm-water-fill")
-      removeSource(map, "perm-water")
-
-      // removeLayer(map, "noflood-fill")
-      // removeSource(map, "noflood")
-
-      if (showPermanentWater) {
-        map.addSource("perm-water", {
-          type: "vector",
-          tiles: [`${window.location.origin}/water/{z}/{x}/{y}.pbf`],
-          minzoom: 0,
-          maxzoom: 12,
-        })
-        map.addLayer(
-          {
-            id: "perm-water-fill",
-            type: "fill",
-            source: "perm-water",
-            "source-layer": "waterlayer",
-            paint: {
-              "fill-color": "#002266",
-              "fill-opacity": 0.8,
-            },
-          },
-          "water"
-        )
-      }
-
-      removeLayer(map, "flood-fill")
-      removeSource(map, "flood")
-
-      if (showFloodLayers) {
-        map.addSource("flood", {
-          type: "vector",
-          tiles: [
-            `${window.location.origin}/tiles/event-${eventId}/flood/{z}/{x}/{y}.pbf`,
-          ],
-          minzoom: 0,
-          maxzoom: 12,
-        })
-        map.addLayer(
-          {
-            id: "flood-fill",
-            type: "fill",
-            source: "flood",
-            "source-layer": "floodlayer",
-            paint: {
-              "fill-color": "#0066FF",
-              "fill-opacity": 0.7,
-            },
-          },
-          "water"
-        )
-      }
-
       removeLayer(mapRef.current, "cities-fill")
       removeLayer(mapRef.current, "cities-outline")
       removeSource(mapRef.current, "cities")
@@ -222,7 +172,7 @@ export default function MapboxMap() {
                   "fill-opacity": 0.15,
                 },
               },
-              "water"
+              getOverlayBeforeId(mapRef.current)
             )
             mapRef.current.addLayer(
               {
@@ -232,7 +182,7 @@ export default function MapboxMap() {
                 "layout": {},
                 "paint": {
                   "line-color": showSatellite ? "#FFF" : "#333",
-                  "line-width": 1,
+                  "line-width": 2,
                 },
               },
               "water"
@@ -265,11 +215,11 @@ export default function MapboxMap() {
                 "source": "irrigation-districts",
                 "layout": {},
                 "paint": {
-                  "fill-color": showSatellite ? "#99F5FF" : "#79D5DF",
+                  "fill-color": showSatellite ? "#99F5FF" : "#0BDAB7",
                   "fill-opacity": 0.15,
                 },
               },
-              "water"
+              getOverlayBeforeId(mapRef.current)
             )
             mapRef.current.addLayer(
               {
@@ -278,8 +228,8 @@ export default function MapboxMap() {
                 "source": "irrigation-districts",
                 "layout": {},
                 "paint": {
-                  "line-color": showSatellite ? "#99F5FF" : "#79D5DF",
-                  "line-width": 1,
+                  "line-color": showSatellite ? "#99F5FF" : "#0BDAB7",
+                  "line-width": 2,
                 },
               },
               "water"
@@ -312,11 +262,11 @@ export default function MapboxMap() {
                 "source": "drainage-districts",
                 "layout": {},
                 "paint": {
-                  "fill-color": showSatellite ? "#66FFE5" : "#2BEECD",
+                  "fill-color": showSatellite ? "#FF80DD" : "#EE00FF",
                   "fill-opacity": 0.15,
                 },
               },
-              "water"
+              getOverlayBeforeId(mapRef.current)
             )
             mapRef.current.addLayer(
               {
@@ -325,13 +275,65 @@ export default function MapboxMap() {
                 "source": "drainage-districts",
                 "layout": {},
                 "paint": {
-                  "line-color": showSatellite ? "#66FFE5" : "#2BEECD",
-                  "line-width": 1,
+                  "line-color": showSatellite ? "#FF80DD" : "#EE00FF",
+                  "line-width": 2,
                 },
               },
               "water"
             )
           })
+      }
+
+      removeLayer(map, "flood-fill")
+      removeSource(map, "flood")
+
+      if (showFloodLayers) {
+        map.addSource("flood", {
+          type: "vector",
+          tiles: [
+            `${window.location.origin}/tiles/event-${eventId}/flood/{z}/{x}/{y}.pbf`,
+          ],
+          minzoom: 0,
+          maxzoom: 12,
+        })
+        map.addLayer(
+          {
+            id: "flood-fill",
+            type: "fill",
+            source: "flood",
+            "source-layer": "floodlayer",
+            paint: {
+              "fill-color": "#0066FF",
+              "fill-opacity": 0.7,
+            },
+          },
+          "water"
+        )
+      }
+
+      removeLayer(map, "perm-water-fill")
+      removeSource(map, "perm-water")
+
+      if (showPermanentWater) {
+        map.addSource("perm-water", {
+          type: "vector",
+          tiles: [`${window.location.origin}/water/{z}/{x}/{y}.pbf`],
+          minzoom: 0,
+          maxzoom: 12,
+        })
+        map.addLayer(
+          {
+            id: "perm-water-fill",
+            type: "fill",
+            source: "perm-water",
+            "source-layer": "waterlayer",
+            paint: {
+              "fill-color": "#002266",
+              "fill-opacity": 0.8,
+            },
+          },
+          "water"
+        )
       }
     }
 
@@ -474,46 +476,55 @@ export default function MapboxMap() {
   }
 
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
-      <div id="map" style={{ position: "absolute", inset: 0 }} />
-      <div className="zoom-controls">
-        <button onClick={handleZoomIn}>
-          <svg viewBox="0 0 24 24" width="20" height="20">
-            <title>{"Zoom in"}</title>
-            <path
-              d="M12,4L12,20M4,12L20,12"
-              fill="none"
-              strokeWidth={2}
-              stroke="currentcolor"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </button>
-        <button onClick={handleZoomOut}>
-          <svg viewBox="0 0 24 24" width="20" height="20">
-            <title>{"Zoom out"}</title>
-            <path
-              d="M4,12L20,12"
-              fill="none"
-              strokeWidth={2}
-              stroke="currentcolor"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </button>
-        <button onClick={handleScreenshot}>
-          <svg viewBox="0 0 24 24" width="20" height="20">
-            <title>{"Take screenshot"}</title>
-            <path
-              d="M10,10m4,0a4,4 0 1, 0 -8,0a4,4 0 1,0 8,0 M20 16a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11z"
-              fill="none"
-              strokeWidth={2}
-              stroke="currentcolor"
-              vectorEffect="non-scaling-stroke"
-              transform="translate(2 3)"
-            />
-          </svg>
-        </button>
+    <div
+      style={{
+        gridColumn: "1 / -1",
+        gridRow: "1 / -1",
+        background: "#EEE",
+        position: "relative",
+      }}
+    >
+      <div style={{ position: "absolute", inset: 0 }}>
+        <div id="map" style={{ position: "absolute", inset: 0 }} />
+        <div className="zoom-controls">
+          <button onClick={handleZoomIn}>
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <title>{"Zoom in"}</title>
+              <path
+                d="M12,4L12,20M4,12L20,12"
+                fill="none"
+                strokeWidth={2}
+                stroke="currentcolor"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </button>
+          <button onClick={handleZoomOut}>
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <title>{"Zoom out"}</title>
+              <path
+                d="M4,12L20,12"
+                fill="none"
+                strokeWidth={2}
+                stroke="currentcolor"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </button>
+          <button onClick={handleScreenshot}>
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <title>{"Take screenshot"}</title>
+              <path
+                d="M10,10m4,0a4,4 0 1, 0 -8,0a4,4 0 1,0 8,0 M20 16a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11z"
+                fill="none"
+                strokeWidth={2}
+                stroke="currentcolor"
+                vectorEffect="non-scaling-stroke"
+                transform="translate(2 3)"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   )

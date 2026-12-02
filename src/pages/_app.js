@@ -1,6 +1,6 @@
 import "../utils/globals.css"
 
-import FloodMap from "@/components/FloodMap"
+import Map from "@/components/Map"
 import { EventProvider } from "@/utils/EventContext"
 
 export default function App({ Component, pageProps }) {
@@ -16,7 +16,7 @@ export default function App({ Component, pageProps }) {
             height: "100vh",
           }}
         >
-          <FloodMap eventId={pageProps.eventId} />
+          <Map />
           <Component {...pageProps} />
         </div>
       </EventProvider>

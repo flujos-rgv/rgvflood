@@ -62,14 +62,14 @@ export default function Layers() {
       label: "Irrigation districts",
       visible: showIrrigationDistricts,
       onClick: () => toggleIrrigationDistricts(),
-      color: showSatellite ? "#99F5FF" : "#79D5DF",
+      color: showSatellite ? "#99F5FF" : "#0BDAB7",
     },
     {
       key: 5,
       label: "Drainage districts",
       visible: showDrainageDistricts,
       onClick: () => toggleDrainageDistricts(),
-      color: showSatellite ? "#66FFE5" : "#2BEECD",
+      color: showSatellite ? "#FF80DD" : "#EE00FF",
     },
     {
       key: 6,
@@ -94,27 +94,29 @@ export default function Layers() {
         marginTop: "0.75rem",
       }}
     >
-      {filters.slice(0, expanded ? undefined : 2).map((d) => (
-        <button
-          key={d.key}
-          className="btn"
-          onClick={d.onClick}
-          style={{ flex: "none", textTransform: "capitalize" }}
-        >
-          {d.visible ? <VisibleIcon /> : <InvisibleIcon />}
-          {d.label}
-          {d.color ? (
-            <div
-              style={{
-                background: d.color,
-                width: "1.25rem",
-                height: "1.25rem",
-                borderRadius: "100%",
-              }}
-            />
-          ) : null}
-        </button>
-      ))}
+      {filters
+        .filter((d) => expanded || d.key <= 3 || d.visible)
+        .map((d) => (
+          <button
+            key={d.key}
+            className="btn"
+            onClick={d.onClick}
+            style={{ flex: "none", textTransform: "capitalize" }}
+          >
+            {d.visible ? <VisibleIcon /> : <InvisibleIcon />}
+            {d.label}
+            {d.color ? (
+              <div
+                style={{
+                  background: d.color,
+                  width: "1.25rem",
+                  height: "1.25rem",
+                  borderRadius: "100%",
+                }}
+              />
+            ) : null}
+          </button>
+        ))}
 
       <button
         className="btn"
