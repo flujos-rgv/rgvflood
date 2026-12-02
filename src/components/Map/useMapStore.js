@@ -37,11 +37,42 @@ export const useMapStore = create((set) => ({
 
   showCityLimits: true,
   toggleCityLimits: () =>
-    set((state) => ({ showCityLimits: !state.showCityLimits })),
+    set((state) => {
+      const showCityLimits = !state.showCityLimits
+      return {
+        showCityLimits,
+        showIrrigationDistricts: showCityLimits
+          ? false
+          : state.showIrrigationDistricts,
+        showDrainageDistricts: showCityLimits
+          ? false
+          : state.showDrainageDistricts,
+      }
+    }),
 
   showIrrigationDistricts: false,
   toggleIrrigationDistricts: () =>
-    set((state) => ({
-      showIrrigationDistricts: !state.showIrrigationDistricts,
-    })),
+    set((state) => {
+      const showIrrigationDistricts = !state.showIrrigationDistricts
+      return {
+        showIrrigationDistricts,
+        showCityLimits: showIrrigationDistricts ? false : state.showCityLimits,
+        showDrainageDistricts: showIrrigationDistricts
+          ? false
+          : state.showDrainageDistricts,
+      }
+    }),
+
+  showDrainageDistricts: false,
+  toggleDrainageDistricts: () =>
+    set((state) => {
+      const showDrainageDistricts = !state.showDrainageDistricts
+      return {
+        showDrainageDistricts,
+        showIrrigationDistricts: showDrainageDistricts
+          ? false
+          : state.showIrrigationDistricts,
+        showCityLimits: showDrainageDistricts ? false : state.showCityLimits,
+      }
+    }),
 }))

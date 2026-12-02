@@ -26,6 +26,13 @@ export default function Layers() {
     (state) => state.toggleIrrigationDistricts
   )
 
+  const showDrainageDistricts = useMapStore(
+    (state) => state.showDrainageDistricts
+  )
+  const toggleDrainageDistricts = useMapStore(
+    (state) => state.toggleDrainageDistricts
+  )
+
   const [expanded, setExpanded] = React.useState(false)
 
   const filters = [
@@ -55,14 +62,21 @@ export default function Layers() {
       label: "Irrigation districts",
       visible: showIrrigationDistricts,
       onClick: () => toggleIrrigationDistricts(),
-      color: "#FFF",
+      color: showSatellite ? "#99F5FF" : "#79D5DF",
     },
     {
       key: 5,
+      label: "Drainage districts",
+      visible: showDrainageDistricts,
+      onClick: () => toggleDrainageDistricts(),
+      color: showSatellite ? "#66FFE5" : "#2BEECD",
+    },
+    {
+      key: 6,
       label: "City limits",
       visible: showCityLimits,
       onClick: () => toggleCityLimits(),
-      color: "#FFF",
+      color: showSatellite ? "#FFF" : "#666",
     },
   ]
 

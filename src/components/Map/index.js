@@ -48,6 +48,9 @@ export default function MapboxMap() {
   const showIrrigationDistricts = useMapStore(
     (state) => state.showIrrigationDistricts
   )
+  const showDrainageDistricts = useMapStore(
+    (state) => state.showDrainageDistricts
+  )
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -215,7 +218,7 @@ export default function MapboxMap() {
                 "source": "cities",
                 "layout": {},
                 "paint": {
-                  "fill-color": "#FFF",
+                  "fill-color": showSatellite ? "#FFF" : "#999",
                   "fill-opacity": 0.15,
                 },
               },
@@ -228,7 +231,7 @@ export default function MapboxMap() {
                 "source": "cities",
                 "layout": {},
                 "paint": {
-                  "line-color": "#FFF",
+                  "line-color": showSatellite ? "#FFF" : "#333",
                   "line-width": 1,
                 },
               },
@@ -262,7 +265,7 @@ export default function MapboxMap() {
                 "source": "irrigation-districts",
                 "layout": {},
                 "paint": {
-                  "fill-color": "#99F5FF",
+                  "fill-color": showSatellite ? "#99F5FF" : "#79D5DF",
                   "fill-opacity": 0.15,
                 },
               },
@@ -275,7 +278,54 @@ export default function MapboxMap() {
                 "source": "irrigation-districts",
                 "layout": {},
                 "paint": {
-                  "line-color": "#99F5FF",
+                  "line-color": showSatellite ? "#99F5FF" : "#79D5DF",
+                  "line-width": 1,
+                },
+              },
+              "water"
+            )
+          })
+      }
+
+      removeLayer(mapRef.current, "drainage-districts-fill")
+      removeLayer(mapRef.current, "drainage-districts-outline")
+      removeSource(mapRef.current, "drainage-districts")
+
+      if (showDrainageDistricts) {
+        fetch(`/data/rgv_drainage_districts-fixed.json`)
+          .then((res) => res.json())
+          .then((drainageDistricts) => {
+            // A newer run or a pending style.load will add the layers instead
+            if (cancelled || !isStyleReady.current) return
+            removeLayer(mapRef.current, "drainage-districts-fill")
+            removeLayer(mapRef.current, "drainage-districts-outline")
+            removeSource(mapRef.current, "drainage-districts")
+
+            mapRef.current.addSource("drainage-districts", {
+              "type": "geojson",
+              "data": drainageDistricts,
+            })
+            mapRef.current.addLayer(
+              {
+                "id": "drainage-districts-fill",
+                "type": "fill",
+                "source": "drainage-districts",
+                "layout": {},
+                "paint": {
+                  "fill-color": showSatellite ? "#66FFE5" : "#2BEECD",
+                  "fill-opacity": 0.15,
+                },
+              },
+              "water"
+            )
+            mapRef.current.addLayer(
+              {
+                "id": "drainage-districts-outline",
+                "type": "line",
+                "source": "drainage-districts",
+                "layout": {},
+                "paint": {
+                  "line-color": showSatellite ? "#66FFE5" : "#2BEECD",
                   "line-width": 1,
                 },
               },
@@ -302,6 +352,7 @@ export default function MapboxMap() {
     showCityLimits,
     showPermanentWater,
     showIrrigationDistricts,
+    showDrainageDistricts,
   ])
 
   useEffect(() => {
